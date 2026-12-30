@@ -135,7 +135,7 @@ function crear(nombre){
  '<div class="pierna" style="background:'+color+'"></div></div></div>';
  $('juego').appendChild(el);
  var x0=6+Math.random()*88;
- var j={nombre:nombre,el:el,x:x0,x0:x0,y:93,muerto:false,taps:0};
+ var j={nombre:nombre,el:el,x:x0,x0:x0,y:93,muerto:false};
  jugadores[nombre]=j;pintar(j);
 }
 function disparar(j){
@@ -173,10 +173,6 @@ function avanzar(nombre,pasos){
  var p=j.el.querySelector('.persona');
  p.classList.remove('corriendo');void p.offsetWidth;p.classList.add('corriendo');
  if(j.y<=24)ganar(j);
-}
-function tapTap(nombre){
- var j=jugadores[nombre];if(!j||j.muerto||fin)return;
- avanzar(nombre,1);
 }
 function ganar(j){
  fin=true;sonar('rascan');
@@ -216,6 +212,10 @@ function ciclo(){
  setTimeout(ciclo,verde?3500+Math.random()*2500:2000+Math.random()*1500);
 }
 setTimeout(ciclo,4000);
+function usuarioDe(d){
+ var u=d.user||{};
+ return u.uniqueId||u.displayId||u.nickname||d.uniqueId||d.displayId||'';
+}
 function conectarCon(key){
  mostrar('⏳ Conectando a @joseluis_trader...');
  ws=new WebSocket('wss://ws.eulerstream.com?uniqueId=joseluis_trader&apiKey='+encodeURIComponent(key));
@@ -234,19 +234,24 @@ function conectarCon(key){
   var msgs=frame.messages||[frame];
   msgs.forEach(function(m){
    var d=m.data||{};
-   var user=(d.user&&(d.user.uniqueId||d.user.displayId))||'';
-   if(!user)return;
-   if(m.type==='WebcastChatMessage'){
+   var user=usuarioDe(d);
+   var tipo=(m.type||'').toLowerCase();
+   if(tipo.indexOf('chat')>=0&&user){
     if(((d.comment||d.content)||'').toLowerCase().indexOf('jugar')>=0)crear(user);
    }
-   if(m.type==='WebcastLikeMessage'){
-    var n=d.count||d.likeCount||1;
-    for(var i=0;i<n;i++)tapTap(user);
+   else if(tipo.indexOf('like')>=0){
+    mostrar('👆 Tap de '+(user||'sin nombre'));
+    if(!user)return;
+    var n=Math.min(d.count||d.likeCount||1,20);
+    for(var i=0;i<n;i++)avanzar(user,1);
    }
-   if(m.type==='WebcastGiftMessage'){
+   else if(tipo.indexOf('gift')>=0&&user){
     if(d.repeatEnd===false)return;
     var diam=(d.gift&&d.gift.diamondCount)||1;
     crear(user);avanzar(user,Math.max(2,diam*2));
+   }
+   else if(tipo&&tipo.indexOf('member')<0&&tipo.indexOf('room')<0&&tipo.indexOf('social')<0){
+    mostrar('📩 '+m.type);
    }
   });
  };
@@ -265,7 +270,7 @@ $('live').onclick=function(){
  else{$('claveBox').style.display='block';$('clave').focus()}
 };
 $('bot').onclick=function(){bots++;crear('Bot'+bots)};
-$('tap').onclick=function(){for(var n in jugadores)if(n.indexOf('Bot')===0)tapTap(n)};
+$('tap').onclick=function(){for(var n in jugadores)if(n.indexOf('Bot')===0)avanzar(n,1)};
 $('voz').onclick=function(){
  vozOn=true;
  if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();
