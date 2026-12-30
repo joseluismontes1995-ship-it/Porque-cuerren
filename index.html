@@ -55,6 +55,7 @@ body{background:#0b1020;display:flex;justify-content:center}
 button{font-size:15px;font-weight:900;padding:11px 18px;border:0;border-radius:24px;background:linear-gradient(#ffe45e,#ffb300);color:#3a2a00;cursor:pointer;box-shadow:0 4px 0 #b87a00}
 button:active{transform:translateY(3px);box-shadow:0 1px 0 #b87a00}
 #live{background:linear-gradient(#ff5252,#c62828);color:#fff;box-shadow:0 4px 0 #7f0000}
+#live.conectado{background:linear-gradient(#51ff7a,#00a63f);color:#fff;box-shadow:0 4px 0 #006b29}
 </style>
 </head>
 <body>
@@ -88,7 +89,7 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #b87a00}
 </div>
 <script>
 var $=function(id){return document.getElementById(id)};
-var jugadores={},contador=0,bots=0,verde=true,fin=false,tiempo=90,vozOn=false,ctx=null;
+var jugadores={},contador=0,bots=0,verde=true,fin=false,tiempo=90,vozOn=false,ctx=null,ws=null;
 var colores=['#1e9e6a','#1976d2','#e53935','#f9a825','#8e24aa','#fb8c00','#00acc1','#d81b60'];
 var base='https://raw.githubusercontent.com/joseluismontes1995-ship-it/Porque-cuerren/main/';
 var audios={
@@ -210,6 +211,48 @@ function ciclo(){
  setTimeout(ciclo,verde?3500+Math.random()*2500:2000+Math.random()*1500);
 }
 setTimeout(ciclo,4000);
+function conectarLive(){
+ if(ws){ws.close();ws=null;return}
+ var key=localStorage.getItem('eulerKey');
+ if(!key){
+  key=prompt('Pegá tu clave API de EulerStream (Montes):');
+  if(!key)return;
+  key=key.trim();localStorage.setItem('eulerKey',key);
+ }
+ mostrar('⏳ Conectando a @joseluis_trader...');
+ ws=new WebSocket('wss://ws.eulerstream.com?uniqueId=joseluis_trader&apiKey='+encodeURIComponent(key));
+ ws.onopen=function(){
+  $('live').classList.add('conectado');$('live').textContent='🟢 Live';
+  $('bot').style.display='none';$('tap').style.display='none';
+  mostrar('🟢 ¡Conectado! Escribe Jugar');
+ };
+ ws.onclose=function(){
+  $('live').classList.remove('conectado');$('live').textContent='🔴 Live';
+  mostrar('🔴 Desconectado del live');ws=null;
+ };
+ ws.onerror=function(){mostrar('❌ Error: ¿estás en vivo?')};
+ ws.onmessage=function(ev){
+  var frame;try{frame=JSON.parse(ev.data)}catch(e){return}
+  var msgs=frame.messages||[frame];
+  msgs.forEach(function(m){
+   var d=m.data||{};
+   var user=(d.user&&d.user.uniqueId)||'';
+   if(!user)return;
+   if(m.type==='WebcastChatMessage'){
+    if((d.comment||'').toLowerCase().indexOf('jugar')>=0)crear(user);
+   }
+   if(m.type==='WebcastLikeMessage'){
+    var n=d.likeCount||1;
+    for(var i=0;i<n;i++)tapTap(user);
+   }
+   if(m.type==='WebcastGiftMessage'){
+    if(d.repeatEnd===false)return;
+    var diam=(d.gift&&d.gift.diamondCount)||1;
+    crear(user);avanzar(user,Math.max(2,diam*2));
+   }
+  });
+ };
+}
 $('bot').onclick=function(){bots++;crear('Bot'+bots)};
 $('tap').onclick=function(){for(var n in jugadores)if(n.indexOf('Bot')===0){tapTap(n);tapTap(n);tapTap(n);tapTap(n)}};
 $('voz').onclick=function(){
@@ -217,7 +260,7 @@ $('voz').onclick=function(){
  if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();
  ctx.resume();sonar(verde?'corren':'vecinos');mostrar('🔊 Voz activada');
 };
-$('live').onclick=function(){$('bot').style.display='none';$('tap').style.display='none';mostrar('🔴 ¡EN VIVO! Escribe Jugar')};
+$('live').onclick=conectarLive;
 </script>
 </body>
 </html>
