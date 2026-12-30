@@ -5,39 +5,56 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Luz Verde Luz Roja</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-body{background:#111;display:flex;justify-content:center}
-#juego{position:relative;width:min(100vw,450px);height:100dvh;overflow:hidden;background:linear-gradient(#87ceeb 0 22%,#58a83c 22% 100%)}
-#via{position:absolute;left:50%;top:22%;width:110%;height:78%;transform:translateX(-50%);background:#777;clip-path:polygon(38% 0,62% 0,100% 100%,0 100%)}
-#via::after{content:'';position:absolute;left:49.4%;top:0;width:1.2%;height:100%;background:repeating-linear-gradient(#fff 0 28px,transparent 28px 56px)}
-#meta{position:absolute;top:23.5%;left:34%;width:32%;height:12px;background:repeating-conic-gradient(#000 0 25%,#fff 0 50%) 0 0/16px 16px;z-index:2}
-#estado{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.75);color:#4f4;font-size:24px;font-weight:bold;padding:8px 20px;border-radius:24px;z-index:6;white-space:nowrap}
-#frase{position:absolute;top:64px;left:50%;transform:translateX(-50%);color:#fff;font-size:18px;font-weight:bold;text-shadow:2px 2px 3px #000;z-index:6}
-#tiempo{position:absolute;top:24%;right:12px;background:rgba(0,0,0,.75);color:#ffeb3b;font-size:19px;font-weight:bold;padding:6px 14px;border-radius:20px;z-index:6}
-#aviso{position:absolute;bottom:64px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.65);color:#fff;text-align:center;font-size:15px;padding:7px 14px;border-radius:14px;z-index:6;white-space:nowrap}
-#robot{position:absolute;top:13%;left:50%;transform:translateX(-50%);text-align:center;z-index:4}
-#cara{font-size:66px;line-height:1}
-#cartel{display:inline-block;background:#fff;color:#111;font-weight:bold;font-size:14px;padding:3px 12px;border-radius:12px;border:2px solid #111}
-.soldado{position:absolute;top:25%;width:52px;text-align:center;z-index:4}
-.soldado .cabeza{font-size:27px;line-height:1}
-.soldado .chaleco{width:28px;height:34px;background:#4a5d23;border:2px solid #2e3b16;border-radius:9px 9px 4px 4px;margin:-3px auto 0;position:relative}
-.soldado .chaleco::before{content:'';position:absolute;left:3px;top:34px;width:8px;height:25px;background:#39491d;box-shadow:14px 0 #39491d;border-radius:0 0 4px 4px}
-.soldado .chaleco::after{content:'';position:absolute;left:-9px;top:3px;width:8px;height:25px;background:#4a5d23;border:2px solid #2e3b16;border-radius:5px;transform:rotate(18deg)}
-.soldado .arma{font-size:21px;margin-top:-30px;margin-left:24px;position:relative;z-index:2}
-#s1{left:4%}#s2{left:22%}#s3{right:22%}#s4{right:4%}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+body{background:#0b1020;display:flex;justify-content:center}
+#juego{position:relative;width:min(100vw,450px);height:100dvh;overflow:hidden;background:linear-gradient(#5db9f5 0%,#aee3ff 20%,#7ec850 20.5%,#4e9b2f 100%)}
+#sol{position:absolute;top:18px;right:22px;font-size:42px;filter:drop-shadow(0 0 14px #ffe45e)}
+.nube{position:absolute;font-size:38px;opacity:.95}
+#n1{top:26px;left:18px}#n2{top:74px;left:110px;font-size:28px}#n3{top:52px;right:86px;font-size:30px}
+.arbol{position:absolute;font-size:44px;z-index:1;filter:drop-shadow(2px 4px 3px rgba(0,0,0,.3))}
+#via{position:absolute;left:50%;top:20.5%;width:112%;height:79.5%;transform:translateX(-50%);background:linear-gradient(#8a8f98,#5d6169);clip-path:polygon(38% 0,62% 0,100% 100%,0 100%)}
+#via::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(rgba(255,255,255,.06) 0 46px,transparent 46px 92px)}
+#via::after{content:'';position:absolute;left:49.35%;top:0;width:1.3%;height:100%;background:repeating-linear-gradient(#ffe45e 0 30px,transparent 30px 60px)}
+.borde{position:absolute;top:20.5%;width:10px;height:79.5%;background:repeating-linear-gradient(#e53935 0 26px,#fff 26px 52px);z-index:2}
+#bordeIzq{left:31%;transform:skewX(24deg);transform-origin:top}
+#bordeDer{right:31%;transform:skewX(-24deg);transform-origin:top}
+#meta{position:absolute;top:23.2%;left:33.5%;width:33%;height:14px;background:repeating-conic-gradient(#111 0 25%,#fff 0 50%) 0 0/18px 18px;border-radius:3px;box-shadow:0 3px 6px rgba(0,0,0,.4);z-index:2}
+#banderines{position:absolute;top:19.6%;left:50%;transform:translateX(-50%);font-size:17px;letter-spacing:5px;z-index:2;white-space:nowrap}
+#estado{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:rgba(10,15,30,.82);color:#51ff7a;font-size:25px;font-weight:900;padding:9px 24px;border-radius:30px;z-index:6;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.25)}
+#frase{position:absolute;top:66px;left:50%;transform:translateX(-50%);color:#fff;font-size:18px;font-weight:800;text-shadow:2px 2px 4px rgba(0,0,0,.7);z-index:6;white-space:nowrap}
+#tiempo{position:absolute;top:25%;right:12px;background:rgba(10,15,30,.82);color:#ffe45e;font-size:20px;font-weight:900;padding:7px 15px;border-radius:24px;z-index:6;border:2px solid rgba(255,255,255,.25)}
+#aviso{position:absolute;bottom:70px;left:50%;transform:translateX(-50%);background:rgba(10,15,30,.78);color:#fff;text-align:center;font-size:15px;font-weight:700;line-height:1.45;padding:8px 18px;border-radius:16px;z-index:6;white-space:nowrap}
+#aviso b{color:#ffe45e}
+#robot{position:absolute;top:11.5%;left:50%;transform:translateX(-50%);text-align:center;z-index:4}
+#cara{font-size:70px;line-height:1;filter:drop-shadow(0 6px 6px rgba(0,0,0,.35))}
+#cartel{display:inline-block;background:#fff;color:#111;font-weight:900;font-size:14px;padding:4px 14px;border-radius:14px;border:3px solid #111;box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.soldado{position:absolute;top:24.5%;width:54px;text-align:center;z-index:4;filter:drop-shadow(2px 4px 3px rgba(0,0,0,.35))}
+.soldado .cabeza{font-size:28px;line-height:1}
+.soldado .chaleco{width:29px;height:35px;background:linear-gradient(#5c7031,#42551f);border:2px solid #2e3b16;border-radius:10px 10px 5px 5px;margin:-3px auto 0;position:relative}
+.soldado .chaleco::before{content:'';position:absolute;left:3px;top:35px;width:8px;height:26px;background:#39491d;box-shadow:15px 0 #39491d;border-radius:0 0 5px 5px}
+.soldado .chaleco::after{content:'';position:absolute;left:-9px;top:3px;width:8px;height:26px;background:#4a5d23;border:2px solid #2e3b16;border-radius:5px;transform:rotate(18deg)}
+.soldado .arma{font-size:22px;margin-top:-31px;margin-left:25px;position:relative;z-index:2}
+#s1{left:3%}#s2{left:20%}#s3{right:20%}#s4{right:3%}
 .jugador{position:absolute;transform:translate(-50%,-100%);text-align:center;z-index:3;transition:top .25s,left .25s}
-.jugador .emoji{font-size:34px;line-height:1}
-.jugador .nombre{background:rgba(0,0,0,.65);color:#fff;font-size:11px;padding:1px 7px;border-radius:9px;white-space:nowrap}
-.muerto{opacity:.55;filter:grayscale(1)}
-.muerto .emoji{transform:rotate(90deg);display:inline-block}
-#ganador{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);color:#ffeb3b;font-size:30px;font-weight:bold;text-align:center;z-index:9;padding:20px}
-#controles{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:7}
-button{font-size:15px;font-weight:bold;padding:9px 16px;border:0;border-radius:20px;background:#ffeb3b;cursor:pointer}
+.jugador .emoji{line-height:1;filter:drop-shadow(2px 4px 3px rgba(0,0,0,.4))}
+.jugador .nombre{background:rgba(10,15,30,.8);color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;white-space:nowrap;border:1px solid rgba(255,255,255,.35)}
+.muerto{opacity:.6;filter:grayscale(1)}
+#ganador{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,8,20,.6);color:#ffe45e;font-size:32px;font-weight:900;text-align:center;z-index:9;padding:20px;text-shadow:3px 3px 0 #b8860b}
+#controles{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:9px;z-index:7}
+button{font-size:15px;font-weight:900;padding:11px 18px;border:0;border-radius:24px;background:linear-gradient(#ffe45e,#ffb300);color:#3a2a00;cursor:pointer;box-shadow:0 4px 0 #b87a00}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #b87a00}
 </style>
 </head>
 <body>
 <div id="juego">
-<div id="via"></div><div id="meta"></div>
+<div id="sol">☀️</div>
+<div class="nube" id="n1">☁️</div><div class="nube" id="n2">☁️</div><div class="nube" id="n3">☁️</div>
+<div id="via"></div><div class="borde" id="bordeIzq"></div><div class="borde" id="bordeDer"></div>
+<div id="banderines">🚩🏁🚩🏁🚩</div><div id="meta"></div>
+<div class="arbol" style="left:2%;top:42%">🌳</div>
+<div class="arbol" style="right:2%;top:42%">🌳</div>
+<div class="arbol" style="left:5%;top:64%;font-size:58px">🌲</div>
+<div class="arbol" style="right:5%;top:64%;font-size:58px">🌲</div>
 <div id="estado">🟢 ¡CORRÉ!</div>
 <div id="frase"></div>
 <div id="tiempo">⏰ 1:30</div>
@@ -46,7 +63,7 @@ button{font-size:15px;font-weight:bold;padding:9px 16px;border:0;border-radius:2
 <div class="soldado" id="s2"><div class="cabeza">🪖</div><div class="chaleco"></div><div class="arma">🔫</div></div>
 <div class="soldado" id="s3"><div class="cabeza">🪖</div><div class="chaleco"></div><div class="arma">🔫</div></div>
 <div class="soldado" id="s4"><div class="cabeza">🪖</div><div class="chaleco"></div><div class="arma">🔫</div></div>
-<div id="aviso">Escribe: Jugar<br>4 tap tap = 1 paso 👆 🌹 = 2 pasos</div>
+<div id="aviso">Escribe: <b>Jugar</b><br>4 tap tap = 1 paso 👆 &nbsp;🌹 = 2 pasos</div>
 <div id="ganador"></div>
 <div id="controles">
 <button id="bot">+ Bot</button>
@@ -61,7 +78,7 @@ var jugadores={},contador=0,bots=0,verde=true,fin=false,tiempo=90,vozOn=false;
 var emojis=['🏃','🏃‍♀️','🧍','🧍‍♀️','🚶','🚶‍♀️'];
 function hablar(t){if(!vozOn)return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='es-ES';u.rate=1.05;speechSynthesis.speak(u)}
 function mostrar(t){frase.textContent=t}
-function pintar(j){j.el.style.left=j.x+'%';j.el.style.top=j.y+'%';var e=j.el.querySelector('.emoji');e.style.fontSize=(20+(j.y-24)*.35)+'px'}
+function pintar(j){j.el.style.left=j.x+'%';j.el.style.top=j.y+'%';j.el.querySelector('.emoji').style.fontSize=(20+(j.y-24)*.35)+'px'}
 function crear(nombre){
  if(jugadores[nombre]||fin)return;
  var el=document.createElement('div');el.className='jugador';
@@ -92,11 +109,11 @@ function tapTap(nombre){
 }
 function ganar(j){
  fin=true;hablar('Se rascan, se rascan');
- var g=$('ganador');g.textContent='🏆 ¡GANÓ '+j.nombre+'!';g.style.display='flex';
+ var g=$('ganador');g.textContent='🏆 ¡GANÓ '+j.nombre+'! 🎉';g.style.display='flex';
  setTimeout(reiniciar,5000);
 }
 function matarTodos(){
- fin=true;estado.textContent='⏰ ¡SE ACABÓ EL TIEMPO!';estado.style.color='#f44';
+ fin=true;estado.textContent='⏰ ¡SE ACABÓ EL TIEMPO!';estado.style.color='#ff5252';
  cartel.textContent='¡DETENTE!';hablar('¡Vecinos, salgan!');
  var vivos=[];for(var n in jugadores)if(!jugadores[n].muerto)vivos.push(jugadores[n]);
  vivos.forEach(function(j,i){setTimeout(function(){matar(j)},600+i*350)});
@@ -105,21 +122,21 @@ function matarTodos(){
 function reiniciar(){
  for(var n in jugadores)jugadores[n].el.remove();
  jugadores={};contador=0;fin=false;tiempo=90;
- $('tiempo').textContent='⏰ 1:30';$('tiempo').style.color='#ffeb3b';
+ $('tiempo').textContent='⏰ 1:30';$('tiempo').style.color='#ffe45e';
  $('ganador').style.display='none';mostrar('¡Nueva ronda! Escribe Jugar');
 }
 setInterval(function(){
  if(fin)return;tiempo--;
  var m=Math.floor(tiempo/60),s=tiempo%60;
  $('tiempo').textContent='⏰ '+m+':'+(s<10?'0':'')+s;
- if(tiempo<=10)$('tiempo').style.color='#f44';
+ if(tiempo<=10)$('tiempo').style.color='#ff5252';
  if(tiempo<=0)matarTodos();
 },1000);
 function ciclo(){
  if(!fin){
   verde=!verde;
-  if(verde){estado.textContent='🟢 ¡CORRÉ!';estado.style.color='#4f4';cartel.textContent='¡CORRÉ!';hablar('¿Por qué corren?')}
-  else{estado.textContent='🔴 ¡DETENTE!';estado.style.color='#f44';cartel.textContent='¡DETENTE!';hablar('¡Vecinos!')}
+  if(verde){estado.textContent='🟢 ¡CORRÉ!';estado.style.color='#51ff7a';cartel.textContent='¡CORRÉ!';hablar('¿Por qué corren?')}
+  else{estado.textContent='🔴 ¡DETENTE!';estado.style.color='#ff5252';cartel.textContent='¡DETENTE!';hablar('¡Vecinos!')}
  }
  setTimeout(ciclo,verde?3500+Math.random()*2500:2000+Math.random()*1500);
 }
