@@ -98,7 +98,8 @@ var audios={
 };
 function sonar(nombre){
  if(!vozOn)return;
- var a=audios[nombre];a.currentTime=0;a.play().catch(function(){});
+ for(var k in audios){audios[k].pause();audios[k].currentTime=0}
+ audios[nombre].play().catch(function(){});
 }
 function tiro(){
  if(!vozOn||!ctx)return;
@@ -156,7 +157,7 @@ function matar(j){
 }
 function avanzar(nombre,pasos){
  var j=jugadores[nombre];if(!j||j.muerto||fin)return;
- if(!verde){matar(j);sonar('vecinos');return}
+ if(!verde){matar(j);return}
  j.y-=pasos*1.1;
  var avance=(86-j.y)/(86-24);
  var metaX=34+(j.x0/100)*32;
@@ -177,7 +178,7 @@ function ganar(j){
  setTimeout(reiniciar,5000);
 }
 function matarTodos(){
- fin=true;mostrar('⏰ ¡SE ACABÓ EL TIEMPO!');sonar('vecinos');
+ fin=true;mostrar('⏰ ¡SE ACABÓ EL TIEMPO!');sonar('rascan');
  var vivos=[];for(var n in jugadores)if(!jugadores[n].muerto)vivos.push(jugadores[n]);
  vivos.forEach(function(j,i){setTimeout(function(){matar(j)},600+i*350)});
  setTimeout(reiniciar,600+vivos.length*350+4000);
@@ -214,7 +215,7 @@ $('tap').onclick=function(){for(var n in jugadores)if(n.indexOf('Bot')===0){tapT
 $('voz').onclick=function(){
  vozOn=true;
  if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();
- ctx.resume();sonar('corren');mostrar('🔊 Voz activada');
+ ctx.resume();sonar(verde?'corren':'vecinos');mostrar('🔊 Voz activada');
 };
 $('live').onclick=function(){$('bot').style.display='none';$('tap').style.display='none';mostrar('🔴 ¡EN VIVO! Escribe Jugar')};
 </script>
