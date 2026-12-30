@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Porque Cuerren</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#222;overflow:hidden}
+#cancha{position:relative;width:100vw;height:100vh;max-width:520px;margin:0 auto;background:#3a3a3f;background-image:repeating-linear-gradient(to bottom,transparent 0 46px,rgba(255,255,255,.85) 46px 76px,transparent 76px 122px);background-size:8px 122px;background-position:25% 0,50% 0,75% 0;background-repeat:repeat-y;border-left:14px solid #888;border-right:14px solid #888;box-shadow:inset 22px 0 0 #f5c518,inset -22px 0 0 #f5c518}
+#meta{position:absolute;top:21%;left:0;right:0;height:14px;background:repeating-linear-gradient(to right,#fff 0 18px,#000 18px 36px)}
+#meta.rojo{outline:3px solid #f00}
+#arbol{position:absolute;top:-6px;left:50%;transform:translateX(-50%);font-size:84px;line-height:1;z-index:2}
+#muneca{position:absolute;top:10%;left:50%;transform:translateX(-50%);font-size:62px;transition:transform .3s;z-index:3}
+#soldados{position:absolute;top:12%;left:0;right:0;display:flex;justify-content:space-between;padding:0 4%;font-size:34px;z-index:3}
+.soldado{transition:transform .1s}
+.soldado.dispara{transform:scale(1.35) rotate(-8deg)}
+#cono{position:absolute;top:21%;left:10%;right:10%;bottom:0;background:rgba(255,60,0,.22);clip-path:polygon(40% 0,60% 0,100% 100%,0 100%);display:none;z-index:1}
+#aviso{position:absolute;top:23%;left:12px;right:12px;color:#fff;font-weight:bold;font-size:16px;text-shadow:1px 1px 2px #000;z-index:5}
+#estado{position:absolute;top:30%;left:0;right:0;text-align:center;font-size:36px;font-weight:bold;color:#0f0;text-shadow:2px 2px 3px #000;z-index:5}
+#frase{position:absolute;top:38%;left:5%;right:5%;text-align:center;font-size:32px;font-weight:bold;color:#ffeb3b;text-shadow:2px 2px 3px #000;display:none;z-index:6}
+.jugador{position:absolute;width:46px;margin-left:-23px;text-align:center;transition:top .25s linear;z-index:4}
+.jugador .nombre{background:rgba(0,0,0,.85);color:#fff;font-size:10px;padding:2px 4px;border-radius:8px;white-space:nowrap;overflow:hidden}
+.jugador .cuerpo{font-size:30px;line-height:1.1}
+.jugador .num{background:#0a7a6e;color:#fff;font-size:10px;border-radius:4px;padding:1px 3px;display:inline-block}
+.jugador.muerto{transform:rotate(90deg);opacity:.6}
+.jugador.muerto .nombre{background:#c00}
+.bala{position:absolute;height:3px;background:#ffeb3b;box-shadow:0 0 8px #ff9800;transform-origin:left center;z-index:7;pointer-events:none}
+#live,#voz{position:fixed;top:15px;padding:13px 18px;border:none;border-radius:25px;background:rgba(0,0,0,.6);color:#fff;font-weight:bold;font-size:16px;z-index:20}
+#live{left:15px}#voz{right:15px}
+#live.on{background:#0a0}#voz.on{background:#fe2c55}
+#barra{position:fixed;bottom:0;left:0;right:0;display:flex;gap:6px;padding:10px;z-index:20;max-width:520px;margin:0 auto}
+#barra button{flex:1;padding:13px 4px;border:none;border-radius:22px;background:rgba(0,0,0,.6);color:#fff;font-weight:bold;font-size:15px}
+#ganador{position:absolute;top:44%;left:5%;right:5%;background:rgba(0,0,0,.85);color:#ffeb3b;font-size:28px;font-weight:bold;text-align:center;padding:20px;border-radius:18px;display:none;z-index:10}
+</style>
+</head>
+<body>
+<button id="live">🔴 Conectar LIVE</button>
+<button id="voz">🔇 Activar voz</button>
+<div id="cancha">
+<div id="arbol">🌳</div>
+<div id="soldados">
+<span class="soldado">🪖🔫</span>
+<span class="soldado">🪖🔫</span>
+<span class="soldado">🔫🪖</span>
+<span class="soldado">🔫🪖</span>
+</div>
+<div id="muneca">👧</div>
+<div id="cono"></div>
+<div id="meta"></div>
+<div id="aviso">Para entrar escribe: Jugar<br>Da tap tap a la pantalla para correr.</div>
+<div id="estado">🟢 LUZ VERDE</div>
+<div id="frase"></div>
+<div id="ganador"></div>
+</div>
+<div id="barra">
+<button id="bot">➕ Bot</button>
+<button id="tap">👆 Tap tap</button>
+<button id="reiniciar">↻ Reiniciar</button>
+</div>
+<script>
+window.onerror=function(m){document.getElementById('estado').textContent='Error: '+m;};
+var USUARIO='joseluis_trader';
+var AUDIOS={
+ rascan:new Audio('ssstik.io_1798651265437.mp3'),
+ cuerren:new Audio('ssstik.io_1798651387347.mp3'),
+ vecinos:new Audio('ssstik.io_1798652345796.mp3')
+};
+var cancha=document.getElementById('cancha');
+var muneca=document.getElementById('muneca');
+var meta=document.getElementById('meta');
+var cono=document.getElementById('cono');
+var estado=document.getElementById('estado');
+var fraseEl=document.getElementById('frase');
+var ganador=document.getElementById('ganador');
+var soldados=document.querySelectorAll('.soldado');
+var jugadores={},contador=0,verde=true,rojoDesde=0,ws=null,terminado=false,vozOn=false,ultimoAudio=0;
+var META_Y=22,INICIO_Y=86;
+function mostrar(t){
+ fraseEl.textContent=t;fraseEl.style.display='block';
+ setTimeout(function(){fraseEl.style.display='none';},2500);
+}
+function sonar(cual,texto){
+ mostrar(texto);
+ if(!vozOn)return;
+ if(Date.now()-ultimoAudio<3000)return;
+ ultimoAudio=Date.now();
+ Object.keys(AUDIOS).forEach(function(k){AUDIOS[k].pause();AUDIOS[k].currentTime=0;});
+ var a=AUDIOS[cual];
+ a.play().catch(function(){});
+ setTimeout(function(){a.pause();a.currentTime=0;},6000);
+}
+function decir(t){
+ mostrar(t);
+ if(!vozOn||!window.speechSynthesis)return;
+ speechSynthesis.cancel();
+ var u=new SpeechSynthesisUtterance(t);
+ u.lang='es-ES';u.rate=1;u.pitch=1.1;
+ var voces=speechSynthesis.getVoices().filter(function(v){return v.lang.indexOf('es')===0;});
+ if(voces.length)u.voice=voces[0];
+ speechSynthesis.speak(u);
+}
+document.getElementById('voz').onclick=function(){
+ vozOn=!vozOn;
+ this.textContent=vozOn?'🔊 Voz activada':'🔇 Activar voz';
+ this.classList.toggle('on',vozOn);
+ if(vozOn)sonar('vecinos','¡Vecinos, salgan!');
+ else{
+  Object.keys(AUDIOS).forEach(function(k){AUDIOS[k].pause();});
+  if(window.speechSynthesis)speechSynthesis.cancel();
+ }
+};
+function crear(nombre){
+ if(jugadores[nombre]&&!jugadores[nombre].muerto)return jugadores[nombre];
+ if(jugadores[nombre])jugadores[nombre].el.remove();
+ contador++;
+ var el=document.createElement('div');
+ el.className='jugador';
+ el.innerHTML='<div class="nombre">'+nombre+'</div><div class="cuerpo">🏃</div><span class="num">'+(100+contador)+'</span>';
+ cancha.appendChild(el);
+ var j={nombre:nombre,el:el,x:10+Math.random()*80,y:INICIO_Y-Math.random()*4,muerto:false,escudo:false};
+ jugadores[nombre]=j;pintar(j);
+ return j;
+}
+function pintar(j){j.el.style.left=j.x+'%';j.el.style.top=j.y+'%';}
+function disparar(j){
+ var r=cancha.getBoundingClientRect();
+ var sx=[8,32,68,92][Math.floor(Math.random()*4)];
+ var sy=15;
+ var dx=(j.x-sx)/100*r.width;
+ var dy=(j.y-sy)/100*r.height;
+ var largo=Math.sqrt(dx*dx+dy*dy);
+ var ang=Math.atan2(dy,dx)*180/Math.PI;
+ var bala=document.createElement('div');
+ bala.className='bala';
+ bala.style.left=sx+'%';bala.style.top=sy+'%';
+ bala.style.width=largo+'px';
+ bala.style.transform='rotate('+ang+'deg)';
+ cancha.appendChild(bala);
+ var s=soldados[Math.floor(Math.random()*4)];
+ s.classList.add('dispara');
+ setTimeout(function(){s.classList.remove('dispara');bala.remove();},220);
+}
+function matar(j){
+ if(j.muerto)return;
+ if(j.escudo){j.escudo=false;j.el.querySelector('.cuerpo').textContent='🏃';decir('¡El escudo salvó a '+j.nombre+'!');return;}
+ disparar(j);
+ setTimeout(function(){
+  j.muerto=true;j.el.classList.add('muerto');
+  j.el.querySelector('.nombre').textContent='✕ '+j.nombre;
+  j.el.querySelector('.cuerpo').textContent='💀';
+  sonar('rascan','¡Ustedes se rascan!');
+  setTimeout(function(){if(j.el.parentNode)j.el.remove();delete jugadores[j.nombre];},4000);
+ },200);
+}
+function avanzar(nombre,cuanto){
+ if(terminado)return;
+ var j=jugadores[nombre];
+ if(!j||j.muerto)return;
+ if(!verde&&Date.now()-rojoDesde>700){matar(j);return;}
+ j.y-=cuanto;
+ j.x+=(Math.random()-0.5)*1.5;
+ if(j.x<7)j.x=7;if(j.x>93)j.x=93;
+ pintar(j);
+ if(j.y<=META_Y){
+  terminado=true;
+  ganador.innerHTML='🏆 ¡META!<br>'+nombre+'<br>gana la ronda';
+  ganador.style.display='block';
+  decir('¡Meta! ¡'+nombre+' gana la ronda!');
+  setTimeout(function(){sonar('rascan','¡Ustedes se rascan!');},2500);
+  setTimeout(reiniciar,8000);
+ }
+}
+function ciclo(){
+ if(terminado){setTimeout(ciclo,1000);return;}
+ verde=!verde;
+ if(verde){
+  muneca.style.transform='translateX(-50%) scaleX(-1)';
+  meta.classList.remove('rojo');cono.style.display='none';
+  estado.textContent='🟢 LUZ VERDE';estado.style.color='#0f0';
+  if(Math.random()<0.5)sonar('cuerren','¿Por qué cuerren?');
+  else decir('Luz verde... ¡a correr!');
+  setTimeout(ciclo,4000+Math.random()*2500);
+ }else{
+  muneca.style.transform='translateX(-50%) scaleX(1)';
+  meta.classList.add('rojo');cono.style.display='block';
+  estado.textContent='🔴 ¡LUZ ROJA!';estado.style.color='#f00';
+  rojoDesde=Date.now();
+  decir('¡Luz roja! ¡Quietos!');
+  setTimeout(ciclo,3000+Math.random()*2000);
+ }
+}
+setTimeout(ciclo,4500);
+function reiniciar(){
+ Object.keys(jugadores).forEach(function(n){jugadores[n].el.remove();});
+ jugadores={};contador=0;terminado=false;
+ ganador.style.display='none';
+ sonar('vecinos','¡Vecinos, salgan!');
+}
+document.getElementById('reiniciar').onclick=reiniciar;
+var bots=0;
+document.getElementById('bot').onclick=function(){bots++;crear('Bot'+bots);};
+document.getElementById('tap').onclick=function(){
+ Object.keys(jugadores).forEach(function(n){
+  if(n.indexOf('Bot')===0&&Math.random()<0.7)avanzar(n,1.2);
+ });
+};
+setInterval(function(){
+ if(!verde)return;
+ Object.keys(jugadores).forEach(function(n){
+  if(n.indexOf('Bot')===0&&Math.random()<0.5)avanzar(n,0.8);
+ });
+},600);
+document.getElementById('live').onclick=function(){
+ var btn=this;
+ if(ws){ws.close();ws=null;btn.textContent='🔴 Conectar LIVE';btn.classList.remove('on');return;}
+ var clave=localStorage.getItem('eulerKey');
+ if(!clave){clave=prompt('Pegá tu clave de Euler Stream:');if(!clave)return;localStorage.setItem('eulerKey',clave.trim());}
+ ws=new WebSocket('wss://ws.eulerstream.com?uniqueId='+USUARIO+'&apiKey='+encodeURIComponent(clave.trim()));
+ ws.onopen=function(){btn.textContent='🟢 LIVE conectado';btn.classList.add('on');sonar('vecinos','¡Vecinos, salgan!');};
+ ws.onmessage=function(e){
+  try{
+   var data=JSON.parse(e.data);
+   var mensajes=data.messages||data.events||[data];
+   mensajes.forEach(function(m){
+    var tipo=(m.type||m.event||'').toLowerCase();
+    var d=m.data||m;
+    var u=d.user||d.author||{};
+    var nombre=u.nickname||u.nickName||d.nickname||u.uniqueId||d.uniqueId||'Alguien';
+    if(tipo.indexOf('chat')>=0||tipo==='comment'){
+     var c=(d.comment||d.content||d.text||'').toLowerCase();
+     if(c.indexOf('jugar')>=0)crear(nombre);
+     else avanzar(nombre,0.7);
+    }
+    if(tipo.indexOf('like')>=0){
+     if(!jugadores[nombre])crear(nombre);
+     avanzar(nombre,0.45);
+    }
+    if(tipo.indexOf('gift')>=0&&d.repeatEnd!==false){
+     var j=crear(nombre);
+     var g=d.gift||d.giftDetails||{};
+     var valor=(g.diamondCount||d.diamondCount||1)*(d.repeatCount||1);
+     if(valor>=10){j.escudo=true;j.el.querySelector('.cuerpo').textContent='🛡️';}
+     avanzar(nombre,Math.min(6,valor*0.4));
+    }
+    if(tipo.indexOf('follow')>=0||tipo.indexOf('social')>=0)crear(nombre);
+   });
+  }catch(err){}
+ };
+ ws.onclose=function(){btn.textContent='🔴 Conectar LIVE';btn.classList.remove('on');ws=null;};
+};
+crear('Vos');
+</script>
+</body>
+</html>
