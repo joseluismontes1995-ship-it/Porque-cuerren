@@ -24,8 +24,7 @@ body{background:#0b1020;display:flex;justify-content:center}
 #frase{position:absolute;top:112px;left:50%;transform:translateX(-50%);color:#fff;font-size:17px;font-weight:800;text-shadow:2px 2px 4px rgba(0,0,0,.7);z-index:6;white-space:nowrap}
 #tiempo{position:absolute;top:25%;right:12px;background:rgba(10,15,30,.85);color:#ffe45e;font-size:20px;font-weight:900;padding:7px 15px;border-radius:24px;z-index:6;border:2px solid rgba(255,255,255,.25)}
 #robot{position:absolute;top:12%;left:50%;transform:translateX(-50%);text-align:center;z-index:4}
-#cara{font-size:78px;line-height:1;filter:drop-shadow(0 0 18px #51ff7a)}
-#escudo{font-size:44px;line-height:1;margin-top:-26px;position:relative;z-index:2}
+#cara{font-size:84px;line-height:1;filter:drop-shadow(0 0 18px #51ff7a)}
 #scanner{position:absolute;left:0;width:100%;height:5px;top:23%;background:#ff1744;border-radius:4px;box-shadow:0 0 18px 6px rgba(255,23,68,.75);z-index:5;display:none}
 @keyframes escanear{0%{top:23%}50%{top:93%}100%{top:23%}}
 .soldado{position:absolute;top:24.5%;width:54px;text-align:center;z-index:4;filter:drop-shadow(2px 4px 3px rgba(0,0,0,.35))}
@@ -36,9 +35,21 @@ body{background:#0b1020;display:flex;justify-content:center}
 .soldado .arma{font-size:22px;margin-top:-31px;margin-left:25px;position:relative;z-index:2}
 #s1{left:3%}#s2{left:20%}#s3{right:20%}#s4{right:3%}
 .jugador{position:absolute;transform:translate(-50%,-100%);text-align:center;z-index:3;transition:top .25s,left .25s}
-.jugador .emoji{line-height:1;filter:drop-shadow(2px 4px 3px rgba(0,0,0,.4))}
-.jugador .nombre{background:rgba(10,15,30,.85);color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;white-space:nowrap;border:1px solid rgba(255,255,255,.35)}
-.muerto{opacity:.6;filter:grayscale(1)}
+.persona{width:34px;margin:0 auto;filter:drop-shadow(2px 4px 3px rgba(0,0,0,.4))}
+.cabezaP{width:17px;height:17px;background:#6d4c2f;border:2px solid #4e3421;border-radius:50%;margin:0 auto;position:relative;z-index:2}
+.buzo{width:30px;height:30px;border-radius:11px 11px 6px 6px;margin:-3px auto 0;color:#fff;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid rgba(0,0,0,.35);position:relative}
+.buzo::before,.buzo::after{content:'';position:absolute;top:3px;width:8px;height:24px;border-radius:5px;background:inherit;border:2px solid rgba(0,0,0,.35)}
+.buzo::before{left:-11px;transform:rotate(14deg)}
+.buzo::after{right:-11px;transform:rotate(-14deg)}
+.piernas{display:flex;justify-content:center;gap:5px;margin-top:1px}
+.pierna{width:9px;height:20px;border-radius:0 0 5px 5px;border:2px solid rgba(0,0,0,.35);transform-origin:top}
+.corriendo .pierna:first-child{animation:paso .28s ease-in-out}
+.corriendo .pierna:last-child{animation:paso .28s ease-in-out reverse}
+@keyframes paso{0%{transform:rotate(0)}50%{transform:rotate(32deg)}100%{transform:rotate(0)}}
+.jugador .nombre{background:rgba(10,15,30,.85);color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;white-space:nowrap;border:1px solid rgba(255,255,255,.35);display:inline-block;margin-top:2px}
+.calavera{font-size:36px;line-height:1}
+.disparo{position:absolute;height:3px;background:#ffe45e;box-shadow:0 0 10px 3px rgba(255,180,0,.9);transform-origin:left center;z-index:8;border-radius:3px}
+.fogonazo{position:absolute;font-size:26px;transform:translate(-50%,-50%);z-index:8}
 #ganador{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,8,20,.6);color:#ffe45e;font-size:32px;font-weight:900;text-align:center;z-index:9;padding:20px;text-shadow:3px 3px 0 #b8860b}
 #controles{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:9px;z-index:7}
 button{font-size:15px;font-weight:900;padding:11px 18px;border:0;border-radius:24px;background:linear-gradient(#ffe45e,#ffb300);color:#3a2a00;cursor:pointer;box-shadow:0 4px 0 #b87a00}
@@ -62,7 +73,7 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #b87a00}
 <div class="luz" id="corre">🟢 ¡CORRÉ!</div>
 <div id="frase"></div>
 <div id="tiempo">⏰ 1:30</div>
-<div id="robot"><div id="cara">🤖</div><div id="escudo">🛡️</div></div>
+<div id="robot"><div id="cara">🤖</div></div>
 <div class="soldado" id="s1"><div class="cabeza">🪖</div><div class="chaleco"></div><div class="arma">🔫</div></div>
 <div class="soldado" id="s2"><div class="cabeza">🪖</div><div class="chaleco"></div><div class="arma">🔫</div></div>
 <div class="soldado" id="s3"><div class="cabeza">🪖</div><div class="chaleco"></div><div class="arma">🔫</div></div>
@@ -77,32 +88,71 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #b87a00}
 </div>
 <script>
 var $=function(id){return document.getElementById(id)};
-var jugadores={},contador=0,bots=0,verde=true,fin=false,tiempo=90,vozOn=false;
-var emojis=['🏃','🏃‍♀️','🧍','🧍‍♀️','🚶','🚶‍♀️'];
+var jugadores={},contador=0,bots=0,verde=true,fin=false,tiempo=90,vozOn=false,ctx=null;
+var colores=['#1e9e6a','#1976d2','#e53935','#f9a825','#8e24aa','#fb8c00','#00acc1','#d81b60'];
+var base='https://raw.githubusercontent.com/joseluismontes1995-ship-it/Porque-cuerren/main/';
 var audios={
- corren:new Audio('corren.mp3'),
- vecinos:new Audio('vecinos.mp3'),
- rascan:new Audio('rascan.mp3')
+ corren:new Audio(base+'ssstik.io_1798651387347.mp3'),
+ vecinos:new Audio(base+'ssstik.io_1798652345796.mp3'),
+ rascan:new Audio(base+'ssstik.io_1798651265437.mp3')
 };
 function sonar(nombre){
  if(!vozOn)return;
- var a=audios[nombre];
- if(a){a.currentTime=0;a.play().catch(function(){})}
+ var a=audios[nombre];a.currentTime=0;a.play().catch(function(){});
+}
+function tiro(){
+ if(!vozOn||!ctx)return;
+ var dur=.18,buf=ctx.createBuffer(1,ctx.sampleRate*dur,ctx.sampleRate),d=buf.getChannelData(0);
+ for(var i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2);
+ var src=ctx.createBufferSource();src.buffer=buf;
+ var f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=1800;
+ var g=ctx.createGain();g.gain.value=.7;
+ src.connect(f);f.connect(g);g.connect(ctx.destination);src.start();
 }
 function mostrar(t){$('frase').textContent=t}
-function pintar(j){j.el.style.left=j.x+'%';j.el.style.top=j.y+'%';j.el.querySelector('.emoji').style.fontSize=(20+(j.y-24)*.35)+'px'}
+function pintar(j){
+ j.el.style.left=j.x+'%';j.el.style.top=j.y+'%';
+ var esc=.65+(j.y-24)*.011;
+ j.el.style.transform='translate(-50%,-100%) scale('+esc+')';
+}
 function crear(nombre){
  if(jugadores[nombre]||fin)return;
+ contador++;
+ var color=colores[(contador-1)%colores.length];
  var el=document.createElement('div');el.className='jugador';
- el.innerHTML='<div class="emoji">'+emojis[contador%emojis.length]+'</div><div class="nombre">'+nombre+'</div>';
- $('juego').appendChild(el);contador++;
+ el.innerHTML='<div class="persona"><div class="cabezaP"></div>'+
+ '<div class="buzo" style="background:'+color+'">'+contador+'</div>'+
+ '<div class="piernas"><div class="pierna" style="background:'+color+'"></div>'+
+ '<div class="pierna" style="background:'+color+'"></div></div></div>'+
+ '<div class="nombre">'+nombre+'</div>';
+ $('juego').appendChild(el);
  var x0=6+Math.random()*88;
  var j={nombre:nombre,el:el,x:x0,x0:x0,y:86,muerto:false,taps:0};
  jugadores[nombre]=j;pintar(j);
 }
+function disparar(j){
+ var juego=$('juego'),W=juego.clientWidth,H=juego.clientHeight;
+ var sx=[7,24,74,91],mejor=sx[0];
+ sx.forEach(function(x){if(Math.abs(x-j.x)<Math.abs(mejor-j.x))mejor=x});
+ var x1=mejor/100*W,y1=.29*H,x2=j.x/100*W,y2=(j.y-4)/100*H;
+ var linea=document.createElement('div');linea.className='disparo';
+ linea.style.left=x1+'px';linea.style.top=y1+'px';
+ linea.style.width=Math.hypot(x2-x1,y2-y1)+'px';
+ linea.style.transform='rotate('+Math.atan2(y2-y1,x2-x1)+'rad)';
+ juego.appendChild(linea);
+ var fog=document.createElement('div');fog.className='fogonazo';fog.textContent='💥';
+ fog.style.left=x1+'px';fog.style.top=y1+'px';juego.appendChild(fog);
+ tiro();
+ setTimeout(function(){linea.remove();fog.remove()},220);
+}
 function matar(j){
- if(j.muerto)return;j.muerto=true;j.el.classList.add('muerto');
- j.el.querySelector('.emoji').textContent='💀';mostrar('💥 '+j.nombre+' eliminado');
+ if(j.muerto)return;j.muerto=true;
+ disparar(j);
+ mostrar('💥 '+j.nombre+' eliminado');
+ setTimeout(function(){
+  j.el.innerHTML='<div class="calavera">💀</div><div class="nombre">'+j.nombre+'</div>';
+  setTimeout(function(){j.el.remove();delete jugadores[j.nombre]},3000);
+ },230);
 }
 function avanzar(nombre,pasos){
  var j=jugadores[nombre];if(!j||j.muerto||fin)return;
@@ -112,6 +162,8 @@ function avanzar(nombre,pasos){
  var metaX=34+(j.x0/100)*32;
  j.x=j.x0+(metaX-j.x0)*avance;
  pintar(j);
+ var p=j.el.querySelector('.persona');
+ p.classList.remove('corriendo');void p.offsetWidth;p.classList.add('corriendo');
  if(j.y<=24)ganar(j);
 }
 function tapTap(nombre){
@@ -128,7 +180,7 @@ function matarTodos(){
  fin=true;mostrar('⏰ ¡SE ACABÓ EL TIEMPO!');sonar('vecinos');
  var vivos=[];for(var n in jugadores)if(!jugadores[n].muerto)vivos.push(jugadores[n]);
  vivos.forEach(function(j,i){setTimeout(function(){matar(j)},600+i*350)});
- setTimeout(reiniciar,600+vivos.length*350+3500);
+ setTimeout(reiniciar,600+vivos.length*350+4000);
 }
 function reiniciar(){
  for(var n in jugadores)jugadores[n].el.remove();
@@ -159,7 +211,11 @@ function ciclo(){
 setTimeout(ciclo,4000);
 $('bot').onclick=function(){bots++;crear('Bot'+bots)};
 $('tap').onclick=function(){for(var n in jugadores)if(n.indexOf('Bot')===0){tapTap(n);tapTap(n);tapTap(n);tapTap(n)}};
-$('voz').onclick=function(){vozOn=true;sonar('corren')};
+$('voz').onclick=function(){
+ vozOn=true;
+ if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();
+ ctx.resume();sonar('corren');mostrar('🔊 Voz activada');
+};
 $('live').onclick=function(){$('bot').style.display='none';$('tap').style.display='none';mostrar('🔴 ¡EN VIVO! Escribe Jugar')};
 </script>
 </body>
