@@ -51,8 +51,8 @@ body{background:#0b1020;display:flex;justify-content:center}
 .disparo{position:absolute;height:3px;background:#ffe45e;box-shadow:0 0 10px 3px rgba(255,180,0,.9);transform-origin:left center;z-index:8;border-radius:3px}
 .fogonazo{position:absolute;font-size:26px;transform:translate(-50%,-50%);z-index:8}
 #ganador{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,8,20,.6);color:#ffe45e;font-size:32px;font-weight:900;text-align:center;z-index:9;padding:20px;text-shadow:3px 3px 0 #b8860b}
-#controles{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:9px;z-index:7}
-button{font-size:15px;font-weight:900;padding:11px 18px;border:0;border-radius:24px;background:linear-gradient(#ffe45e,#ffb300);color:#3a2a00;cursor:pointer;box-shadow:0 4px 0 #b87a00}
+#controles{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:7px;z-index:7}
+button{font-size:15px;font-weight:900;padding:11px 15px;border:0;border-radius:24px;background:linear-gradient(#ffe45e,#ffb300);color:#3a2a00;cursor:pointer;box-shadow:0 4px 0 #b87a00}
 button:active{transform:translateY(3px);box-shadow:0 1px 0 #b87a00}
 #live{background:linear-gradient(#ff5252,#c62828);color:#fff;box-shadow:0 4px 0 #7f0000}
 #live.conectado{background:linear-gradient(#51ff7a,#00a63f);color:#fff;box-shadow:0 4px 0 #006b29}
@@ -91,6 +91,7 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #b87a00}
 <button id="bot">+ Bot</button>
 <button id="tap">👆 Tap tap</button>
 <button id="voz">🔊 Voz</button>
+<button id="claveBtn">🔑</button>
 <button id="live">🔴 Live</button>
 </div>
 </div>
@@ -262,6 +263,11 @@ $('conectar').onclick=function(){
  localStorage.setItem('eulerKey',key);
  $('claveBox').style.display='none';
  conectarCon(key);
+};
+$('claveBtn').onclick=function(){
+ if(ws){ws.close();ws=null}
+ $('clave').value='';
+ $('claveBox').style.display='block';$('clave').focus();
 };
 $('live').onclick=function(){
  if(ws){ws.close();ws=null;return}
