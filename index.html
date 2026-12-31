@@ -101,6 +101,7 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #b87a00}
 var $=function(id){return document.getElementById(id)};
 var jugadores={},contador=0,bots=0,verde=true,fin=false,tiempo=90,vozOn=false,ctx=null,ws=null;
 var eventos=0,likes=0,chats=0;
+var rojoDesde=0;
 var colores=['#1e9e6a','#1976d2','#e53935','#f9a825','#8e24aa','#fb8c00','#00acc1','#d81b60'];
 var base='https://raw.githubusercontent.com/joseluismontes1995-ship-it/Porque-cuerren/main/';
 var audios={
@@ -168,7 +169,7 @@ function matar(j){
 }
 function avanzar(nombre,pasos){
  var j=jugadores[nombre];if(!j||j.muerto||fin)return;
- if(!verde){matar(j);return}
+ if(!verde){if(Date.now()-rojoDesde<1500)return;matar(j);return}
  j.y-=pasos*1.1;
  var avance=(93-j.y)/(93-24);
  var metaX=34+(j.x0/100)*32;
@@ -204,7 +205,7 @@ setInterval(function(){
 },1000);
 function ciclo(){
  if(!fin){
-  verde=!verde;
+  verde=!verde;if(!verde)rojoDesde=Date.now();
   $('corre').style.opacity=verde?'1':'.35';
   $('detente').style.opacity=verde?'.35':'1';
   $('cara').style.filter=verde?'drop-shadow(0 0 18px #51ff7a)':'drop-shadow(0 0 18px #ff5252)';
