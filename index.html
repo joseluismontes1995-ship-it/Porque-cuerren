@@ -22,7 +22,7 @@ body{background:#0b1020;display:flex;justify-content:center}
 #detente{left:10px;color:#ff5252}
 #corre{right:10px;color:#51ff7a;opacity:1}
 #frase{position:absolute;top:112px;left:50%;transform:translateX(-50%);color:#fff;font-size:17px;font-weight:800;text-shadow:2px 2px 4px rgba(0,0,0,.7);z-index:6;white-space:nowrap}
-#tiempo{position:absolute;top:25%;right:12px;background:rgba(10,15,30,.85);color:#ffe45e;font-size:20px;font-weight:900;padding:7px 15px;border-radius:24px;z-index:6;border:2px solid rgba(255,255,255,.25)}
+#tiempo{position:absolute;top:17%;right:10px;background:rgba(10,15,30,.85);color:#ffe45e;font-size:19px;font-weight:900;padding:6px 14px;border-radius:24px;z-index:6;border:2px solid rgba(255,255,255,.25)}
 #robot{position:absolute;top:12%;left:50%;transform:translateX(-50%);text-align:center;z-index:4}
 #cara{font-size:84px;line-height:1;filter:drop-shadow(0 0 18px #51ff7a)}
 #scanner{position:absolute;left:0;width:100%;height:5px;top:23%;background:#ff1744;border-radius:4px;box-shadow:0 0 18px 6px rgba(255,23,68,.75);z-index:5;display:none}
@@ -222,11 +222,12 @@ function conectarCon(key){
  ws=new WebSocket('wss://ws.eulerstream.com?uniqueId=joseluis_trader&apiKey='+encodeURIComponent(key));
  ws.onopen=function(){
   $('live').classList.add('conectado');$('live').textContent='🟢 Live';
-  $('bot').style.display='none';$('tap').style.display='none';
+  $('bot').style.display='none';$('tap').style.display='none';$('claveBtn').style.display='none';
   mostrar('🟢 ¡Conectado! Escribe Jugar');
  };
  ws.onclose=function(){
   $('live').classList.remove('conectado');$('live').textContent='🔴 Live';
+  $('claveBtn').style.display='';
   mostrar('🔴 Desconectado del live');ws=null;
  };
  ws.onerror=function(){mostrar('❌ Error: ¿estás en vivo?')};
