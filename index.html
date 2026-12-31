@@ -22,6 +22,7 @@ body{background:#0b1020;display:flex;justify-content:center}
 #detente{left:10px;color:#ff5252}
 #corre{right:10px;color:#51ff7a;opacity:1}
 #frase{position:absolute;top:112px;left:50%;transform:translateX(-50%);color:#fff;font-size:17px;font-weight:800;text-shadow:2px 2px 4px rgba(0,0,0,.7);z-index:6;white-space:nowrap}
+#debug{position:absolute;top:140px;left:8px;background:rgba(10,15,30,.8);color:#8ef7ff;font-size:11px;font-weight:700;padding:5px 9px;border-radius:10px;z-index:6;max-width:62%}
 #tiempo{position:absolute;top:17%;right:10px;background:rgba(10,15,30,.85);color:#ffe45e;font-size:19px;font-weight:900;padding:6px 14px;border-radius:24px;z-index:6;border:2px solid rgba(255,255,255,.25)}
 #robot{position:absolute;top:12%;left:50%;transform:translateX(-50%);text-align:center;z-index:4}
 #cara{font-size:84px;line-height:1;filter:drop-shadow(0 0 18px #51ff7a)}
@@ -76,6 +77,7 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #b87a00}
 <div class="luz" id="detente">🔴 ¡DETENTE!</div>
 <div class="luz" id="corre">🟢 ¡CORRÉ!</div>
 <div id="frase"></div>
+<div id="debug">📩 eventos: 0</div>
 <div id="tiempo">⏰ 1:30</div>
 <div id="robot"><div id="cara">🤖</div></div>
 <div class="soldado" id="s1"><div class="cabeza">🪖</div><div class="chaleco"></div><div class="arma">🔫</div></div>
@@ -98,6 +100,7 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #b87a00}
 <script>
 var $=function(id){return document.getElementById(id)};
 var jugadores={},contador=0,bots=0,verde=true,fin=false,tiempo=90,vozOn=false,ctx=null,ws=null;
+var eventos=0,likes=0,chats=0;
 var colores=['#1e9e6a','#1976d2','#e53935','#f9a825','#8e24aa','#fb8c00','#00acc1','#d81b60'];
 var base='https://raw.githubusercontent.com/joseluismontes1995-ship-it/Porque-cuerren/main/';
 var audios={
@@ -135,7 +138,7 @@ function crear(nombre){
  '<div class="piernas"><div class="pierna" style="background:'+color+'"></div>'+
  '<div class="pierna" style="background:'+color+'"></div></div></div>';
  $('juego').appendChild(el);
- var x0=6+Math.random()*88;
+ var x0=14+Math.random()*72;
  var j={nombre:nombre,el:el,x:x0,x0:x0,y:93,muerto:false};
  jugadores[nombre]=j;pintar(j);
 }
@@ -219,7 +222,7 @@ function usuarioDe(d){
 }
 function conectarCon(key){
  mostrar('⏳ Conectando a @joseluis_trader...');
- ws=new WebSocket('wss://ws.eulerstream.com?uniqueId=joseluis_trader&apiKey='+encodeURIComponent(key));
+ ws=new WebSocket('wss://ws.eulerstream.com?uniqueId=joseluis_trader&features.bundleEvents=false&apiKey='+encodeURIComponent(key));
  ws.onopen=function(){
   $('live').classList.add('conectado');$('live').textContent='🟢 Live';
   $('bot').style.display='none';$('tap').style.display='none';$('claveBtn').style.display='none';
@@ -238,6 +241,10 @@ function conectarCon(key){
    var d=m.data||{};
    var user=usuarioDe(d);
    var tipo=(m.type||'').toLowerCase();
+   eventos++;
+   if(tipo.indexOf('like')>=0)likes++;
+   if(tipo.indexOf('chat')>=0)chats++;
+   $('debug').textContent='📩 '+eventos+' | 💬 '+chats+' | ❤️ '+likes+' | '+(m.type||'?').replace('Webcast','').replace('Message','');
    if(tipo.indexOf('chat')>=0&&user){
     if(((d.comment||d.content)||'').toLowerCase().indexOf('jugar')>=0)crear(user);
    }
@@ -251,9 +258,6 @@ function conectarCon(key){
     if(d.repeatEnd===false)return;
     var diam=(d.gift&&d.gift.diamondCount)||1;
     crear(user);avanzar(user,Math.max(2,diam*2));
-   }
-   else if(tipo&&tipo.indexOf('member')<0&&tipo.indexOf('room')<0&&tipo.indexOf('social')<0){
-    mostrar('📩 '+m.type);
    }
   });
  };
