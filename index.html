@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -45,6 +44,27 @@
     height: 100%;
     z-index: 1;
     pointer-events: none;
+  }
+
+  .garita-arma {
+    transform-box: fill-box;
+    transform-origin: 50% 25%;
+  }
+  .garita-dispara-izq {
+    animation: retrocesoGaritaIzq 0.18s ease-out;
+  }
+  .garita-dispara-der {
+    animation: retrocesoGaritaDer 0.18s ease-out;
+  }
+  @keyframes retrocesoGaritaIzq {
+    0%   { transform: rotate(-18deg) translateY(0); }
+    45%  { transform: rotate(-30deg) translateY(-4px); }
+    100% { transform: rotate(-18deg) translateY(0); }
+  }
+  @keyframes retrocesoGaritaDer {
+    0%   { transform: rotate(18deg) translateY(0); }
+    45%  { transform: rotate(30deg) translateY(-4px); }
+    100% { transform: rotate(18deg) translateY(0); }
   }
 
   #via {
@@ -335,6 +355,11 @@
     z-index: 8;
     border-radius: 3px;
   }
+  .disparo.garita {
+    height: 3px;
+    background: #fb7185;
+    box-shadow: 0 0 8px 2px rgba(251, 113, 133, 0.95);
+  }
   .fogonazo {
     position: absolute;
     font-size: 24px;
@@ -515,7 +540,7 @@
       <line x1="4" y1="88" x2="44" y2="88" stroke="#334155" stroke-width="3.5"/>
       <rect x="4" y="20" width="40" height="44" rx="2" fill="#556b2f" stroke="#2f3e19" stroke-width="2.5"/>
       <rect x="10" y="28" width="28" height="16" rx="1" fill="#0f172a"/>
-      <g transform="translate(26, 40) rotate(-18)">
+      <g class="garita-arma" data-garita="izq" transform="translate(26, 40) rotate(-18)">
         <rect x="-2.5" y="-8" width="5" height="8" rx="1.5" fill="#374151"/>
         <rect x="-3.5" y="-1" width="7" height="9" rx="1.2" fill="#1f2937"/>
         <rect x="-1.3" y="7.5" width="2.6" height="10" rx="0.8" fill="#111827"/>
@@ -529,7 +554,7 @@
       <line x1="4" y1="88" x2="44" y2="88" stroke="#334155" stroke-width="3.5"/>
       <rect x="4" y="20" width="40" height="44" rx="2" fill="#556b2f" stroke="#2f3e19" stroke-width="2.5"/>
       <rect x="10" y="28" width="28" height="16" rx="1" fill="#0f172a"/>
-      <g transform="translate(22, 40) rotate(18)">
+      <g class="garita-arma" data-garita="der" transform="translate(22, 40) rotate(18)">
         <rect x="-2.5" y="-8" width="5" height="8" rx="1.5" fill="#374151"/>
         <rect x="-3.5" y="-1" width="7" height="9" rx="1.2" fill="#1f2937"/>
         <rect x="-1.3" y="7.5" width="2.6" height="10" rx="0.8" fill="#111827"/>
@@ -767,6 +792,37 @@ function crear(nombre){
  var j={nombre:nombre,el:el,x:x0,x0:x0,y:99,muerto:false};
  jugadores[nombre]=j;pintar(j);
 }
+function dispararGaritas(j){
+ var juego=$('juego'),W=juego.clientWidth,H=juego.clientHeight;
+ var tx=j.x/100*W,ty=(j.y-4)/100*H;
+ var garitas=[
+  {lado:'izq',x:0.115*W,y:0.305*H,cls:'garita-dispara-izq'},
+  {lado:'der',x:0.885*W,y:0.332*H,cls:'garita-dispara-der'}
+ ];
+ garitas.forEach(function(g,idx){
+  var arma=juego.querySelector('.garita-arma[data-garita="'+g.lado+'"]');
+  if(arma){
+   arma.classList.remove(g.cls);
+   void arma.offsetWidth;
+   arma.classList.add(g.cls);
+  }
+  var dx=tx-g.x,dy=ty-g.y;
+  var linea=document.createElement('div');
+  linea.className='disparo garita';
+  linea.style.left=g.x+'px';
+  linea.style.top=g.y+'px';
+  linea.style.width=Math.hypot(dx,dy)+'px';
+  linea.style.transform='rotate('+Math.atan2(dy,dx)+'rad)';
+  var fog=document.createElement('div');
+  fog.className='fogonazo';
+  fog.textContent='💥';
+  fog.style.left=g.x+'px';
+  fog.style.top=g.y+'px';
+  juego.appendChild(linea);
+  juego.appendChild(fog);
+  setTimeout(function(){linea.remove();fog.remove()},180+idx*35);
+ });
+}
 function disparar(j){
  var juego=$('juego'),W=juego.clientWidth,H=juego.clientHeight;
  var sx=[22,78],mejor=sx[0];
@@ -779,6 +835,7 @@ function disparar(j){
  juego.appendChild(linea);
  var fog=document.createElement('div');fog.className='fogonazo';fog.textContent='💥';
  fog.style.left=x1+'px';fog.style.top=y1+'px';juego.appendChild(fog);
+ dispararGaritas(j);
  tiro();
  temblarPantalla();
  setTimeout(function(){linea.remove();fog.remove()},220);
@@ -966,4 +1023,3 @@ $('fsBtn').onclick=function(){
 </script>
 </body>
 </html>
-```
